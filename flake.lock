@@ -257,11 +257,11 @@
     "redirector": {
       "flake": false,
       "locked": {
-        "lastModified": 1768182066,
-        "narHash": "sha256-a7fTsL18MJvtf8BKpxXeiBcJwLitPpk7qUTRv6xBTYc=",
+        "lastModified": 1797252782,
+        "narHash": "sha256-sZtrWgaOj/aNHGaDf05zptL5AYhw+rLSb6NOvd6n+l0=",
         "owner": "Adolar0042",
         "repo": "redirector",
-        "rev": "3ac84df18c60f9f32d61b6ec5f1d2818dacea5ee",
+        "rev": "7c3f45b81aace64bbdeaa55843524c696b8e2557",
         "type": "github"
       },
       "original": {
