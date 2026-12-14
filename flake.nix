@@ -39,10 +39,5 @@
       url = "github:Adolar0042/redirector";
       flake = false;
     };
-
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 }

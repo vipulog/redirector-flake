@@ -19,5 +19,3 @@ jobs:
         run: nix build .#checks.x86_64-linux.pre-commit -v -L
       - name: Run Build Check
         run: nix build .#redirector -v -L
-      - name: Run home-module Check
-        run: nix build .#checks.x86_64-linux.home-module -v -L

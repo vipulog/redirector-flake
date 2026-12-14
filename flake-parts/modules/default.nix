@@ -1,12 +1,15 @@
 {
   lib,
-  inputs,
   moduleWithSystem,
   ...
 }: {
-  imports = [inputs.home-manager.flakeModules.home-manager];
+  options.flake.homeModules = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.deferredModule;
+    default = {};
+    description = "Home Manager modules.";
+  };
 
-  flake.homeModules = rec {
+  config.flake.homeModules = rec {
     default = redirector;
 
     redirector = moduleWithSystem (
