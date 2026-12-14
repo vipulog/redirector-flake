@@ -7,6 +7,7 @@
   cfg = config.services.redirector;
   configFormat = pkgs.formats.toml {};
   configFile = configFormat.generate "config.toml" cfg.settings;
+  inherit (pkgs.stdenv) hostPlatform;
 in {
   options.services.redirector = {
     enable = lib.mkEnableOption "redirector";
@@ -40,12 +41,10 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    home = {
-      file.".config/redirector/config.toml".source = configFile;
-      packages = [cfg.package];
-    };
+    home.packages = [cfg.package];
+    xdg.configFile."redirector/config.toml".source = configFile;
 
-    systemd.user.services.redirector = {
+    systemd.user.services.redirector = lib.mkIf hostPlatform.isLinux {
       Unit = {
         Description = "redirector";
         After = ["network.target"];
@@ -58,6 +57,20 @@ in {
       };
 
       Install.WantedBy = ["default.target"];
+    };
+
+    launchd.agents.redirector = lib.mkIf hostPlatform.isDarwin {
+      enable = true;
+
+      config = {
+        ProgramArguments = [(lib.getExe cfg.package)];
+        KeepAlive = true;
+        RunAtLoad = true;
+
+        EnvironmentVariables = {
+          XDG_CONFIG_HOME = config.xdg.configHome;
+        };
+      };
     };
   };
 }
