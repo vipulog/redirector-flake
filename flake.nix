@@ -2,10 +2,9 @@
   description = "A simple tool to redirect web searches using DuckDuckGo bangs.";
 
   outputs = inputs @ {flake-parts, ...}: (
-    flake-parts.lib.mkFlake {inherit inputs;} {
-      systems = ["x86_64-linux"];
-      imports = [./modules];
-    }
+    flake-parts.lib.mkFlake {inherit inputs;} (
+      inputs.import-tree ./flake-parts
+    )
   );
 
   nixConfig = {
@@ -19,6 +18,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:denful/import-tree";
 
     git-hooks-nix = {
       url = "github:cachix/git-hooks.nix";
