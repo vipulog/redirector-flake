@@ -18,6 +18,9 @@
           lockFile = inputs.redirector + "/Cargo.lock";
         };
 
+        nativeBuildInputs = [pkgs.pkg-config];
+        buildInputs = [pkgs.aws-lc pkgs.zstd];
+
         meta = {
           inherit (manifest) description;
           homepage = "https://github.com/Adolar0042/redirector";
