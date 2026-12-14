@@ -1,25 +1,10 @@
-{
-  inputs,
-  self,
-  ...
-}: {
+{inputs, ...}: {
   imports = [inputs.nci.flakeModule];
 
-  perSystem = {pkgs, ...}: let
-    cargoLock = builtins.path {
-      path = self + "/Cargo.lock";
-      name = "Cargo.lock";
-    };
-
-    redirectorSrc = pkgs.runCommand "redirector-src" {} ''
-      mkdir -p $out
-      cp -r ${inputs.redirector}/* $out/
-      cp ${cargoLock} $out/Cargo.lock
-    '';
-  in {
+  perSystem = {
     nci = {
       projects.redirector = {
-        path = redirectorSrc;
+        path = inputs.redirector;
         profiles.release.runTests = false;
         drvConfig.mkDerivation.meta.mainProgram = "redirector";
       };

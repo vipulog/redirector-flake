@@ -18,12 +18,10 @@ jobs:
           cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
       - name: Update flake.lock
         run: nix flake update -v -L
-      - name: Update Cargo.lock
-        run: nix run .#generate-lockfile -v -L
       - name: Build
         run: nix build .#redirector -v -L
       - name: Commit Changes
         uses: stefanzweifel/git-auto-commit-action@v6
         with:
           commit_message: "chore: update dependencies"
-          file_pattern: flake.lock Cargo.lock
+          file_pattern: flake.lock
