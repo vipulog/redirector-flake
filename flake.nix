@@ -35,15 +35,6 @@
       flake = false;
     };
 
-    nci = {
-      url = "github:yusdacra/nix-cargo-integration";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        parts.follows = "flake-parts";
-        treefmt.follows = "treefmt-nix";
-      };
-    };
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

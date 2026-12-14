@@ -10,7 +10,6 @@
     ./packages
     ./checks.nix
     ./overlays.nix
-    ./nci.nix
     ./home-module.nix
   ];
 
