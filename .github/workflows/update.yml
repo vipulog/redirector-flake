@@ -1,29 +1,46 @@
 name: Update
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 0 * * 0'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   update:
-    name: Update
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-      - name: Setup Nix
-        uses: ./.github/actions/setup-nix
-        with:
-          cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-      - name: Update flake.lock
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Update flake locks
         run: |
-          nix flake update -v -L
-          nix flake update --flake ./flake-parts/dev -v -L
-      - name: Build
-        run: nix build .#redirector -v -L
-      - name: Commit Changes
-        uses: stefanzweifel/git-auto-commit-action@v6
+          nix flake update -L
+          nix flake update --flake ./flake-parts/dev -L
+      - run: nix build .#checks.x86_64-linux.pre-commit -L
+      - uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore: update dependencies"
           file_pattern: flake.lock flake-parts/dev/flake.lock
+  cache:
+    needs: update
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            system: x86_64-linux
+          - os: ubuntu-24.04-arm
+            system: aarch64-linux
+          - os: macos-latest
+            system: aarch64-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: cachix/install-nix-action@v32
+      - uses: cachix/cachix-action@v18
+        with:
+          name: redirector
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - run: nix build .#packages.${{ matrix.system }}.redirector -L
